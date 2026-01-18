@@ -1,0 +1,57 @@
+@model BuyukEsnaf.Models.Fatura
+
+@{
+    ViewData["Title"] = "Yeni Fatura Ekle";
+}
+
+<h1>Yeni Fatura Ekle</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="mb-3">
+                <label asp-for="FaturaNo" class="form-label"></label>
+                <input asp-for="FaturaNo" class="form-control" />
+                <span asp-validation-for="FaturaNo" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="FaturaTipi" class="form-label"></label>
+                <select asp-for="FaturaTipi" class="form-select" asp-items="Html.GetEnumSelectList<BuyukEsnaf.Models.FaturaTipi>()"></select>
+                <span asp-validation-for="FaturaTipi" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="FaturaTarihi" class="form-label"></label>
+                <input asp-for="FaturaTarihi" class="form-control" type="date" />
+                <span asp-validation-for="FaturaTarihi" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="MusteriId" class="form-label"></label>
+                <select asp-for="MusteriId" class="form-select" asp-items="ViewBag.MusteriId">
+                    <option value="">-- Müşteri Seçin --</option>
+                </select>
+                <span asp-validation-for="MusteriId" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <input type="submit" value="Oluştur" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

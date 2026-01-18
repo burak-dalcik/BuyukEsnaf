@@ -1,0 +1,107 @@
+﻿@model BuyukEsnaf.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="text-center mb-4">
+    <h1 class="display-4">Büyük Esnaf - Ön Muhasebe</h1>
+    <p class="lead">Şirket ön muhasebe yönetim sistemi</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Toplam Müşteri</h5>
+                <h2>@Model.ToplamMusteri</h2>
+                <a asp-controller="Musteri" asp-action="Index" class="text-white">Detaylar →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Toplam Fatura</h5>
+                <h2>@Model.ToplamFatura</h2>
+                <a asp-controller="Fatura" asp-action="Index" class="text-white">Detaylar →</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Gelen Fatura</h5>
+                <h2>@Model.ToplamGelenFatura</h2>
+                <p class="mb-0">@Model.ToplamGelenTutar.ToString("N2") ₺</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Giden Fatura</h5>
+                <h2>@Model.ToplamGidenFatura</h2>
+                <p class="mb-0">@Model.ToplamGidenTutar.ToString("N2") ₺</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Son Faturalar</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.SonFaturalar != null && Model.SonFaturalar.Any())
+                {
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Fatura No</th>
+                                <th>Tip</th>
+                                <th>Tarih</th>
+                                <th>Müşteri</th>
+                                <th>Tutar</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var fatura in Model.SonFaturalar)
+                            {
+                                <tr>
+                                    <td>@fatura.FaturaNo</td>
+                                    <td>
+                                        @if (fatura.FaturaTipi == BuyukEsnaf.Models.FaturaTipi.Gelen)
+                                        {
+                                            <span class="badge bg-info">Gelen</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Giden</span>
+                                        }
+                                    </td>
+                                    <td>@fatura.FaturaTarihi.ToString("dd.MM.yyyy")</td>
+                                    <td>@fatura.Musteri.Ad</td>
+                                    <td>@fatura.GenelToplam.ToString("N2") ₺</td>
+                                    <td>
+                                        <a asp-controller="Fatura" asp-action="Details" asp-route-id="@fatura.Id" class="btn btn-sm btn-info">Detay</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p class="text-muted">Henüz fatura bulunmamaktadır.</p>
+                }
+                <div class="mt-3">
+                    <a asp-controller="Fatura" asp-action="Index" class="btn btn-primary">Tüm Faturaları Görüntüle</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
