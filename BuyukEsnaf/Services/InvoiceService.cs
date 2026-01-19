@@ -22,7 +22,7 @@ namespace BuyukEsnaf.Services
             invoice.CreatedAt = DateTime.UtcNow;
             _context.Invoices.Add(invoice);
             await _context.SaveChangesAsync();
-            _logger.Information("Invoice draft created: {InvoiceId}", invoice.Id);
+            _logger.LogInformation("Invoice draft created: {InvoiceId}", invoice.Id);
             return invoice;
         }
 
@@ -122,7 +122,7 @@ namespace BuyukEsnaf.Services
             await CreateLedgerEntriesAsync(invoice);
 
             await _context.SaveChangesAsync();
-            _logger.Information("Invoice issued: {InvoiceId}", invoiceId);
+            _logger.LogInformation("Invoice issued: {InvoiceId}", invoiceId);
             return invoice;
         }
 
@@ -144,7 +144,7 @@ namespace BuyukEsnaf.Services
             await CreateReverseLedgerEntriesAsync(invoice);
 
             await _context.SaveChangesAsync();
-            _logger.Information("Invoice cancelled: {InvoiceId}", invoiceId);
+            _logger.LogInformation("Invoice cancelled: {InvoiceId}", invoiceId);
             return invoice;
         }
 
@@ -158,7 +158,7 @@ namespace BuyukEsnaf.Services
                 .FirstOrDefaultAsync(i => i.Id == id && i.DeletedAt == null);
         }
 
-        private async Task CreateLedgerEntriesAsync(Invoice invoice)
+        private Task CreateLedgerEntriesAsync(Invoice invoice)
         {
             // For Sale Invoice: Debit Contact (Alacak), Credit Revenue
             // For Purchase Invoice: Debit Expense, Credit Contact (Borç)
@@ -191,9 +191,10 @@ namespace BuyukEsnaf.Services
                     CreatedAt = DateTime.UtcNow
                 });
             }
+            return Task.CompletedTask;
         }
 
-        private async Task CreateReverseLedgerEntriesAsync(Invoice invoice)
+        private Task CreateReverseLedgerEntriesAsync(Invoice invoice)
         {
             // Reverse the original entries
             if (invoice.Type == InvoiceType.Sale)
@@ -222,6 +223,7 @@ namespace BuyukEsnaf.Services
                     CreatedAt = DateTime.UtcNow
                 });
             }
+            return Task.CompletedTask;
         }
     }
 }

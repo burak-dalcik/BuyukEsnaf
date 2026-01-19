@@ -23,6 +23,7 @@ namespace BuyukEsnaf.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<PaymentAllocation> PaymentAllocations { get; set; }
         public DbSet<LedgerEntry> LedgerEntries { get; set; }
+        public DbSet<FileAttachment> FileAttachments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -180,6 +181,29 @@ namespace BuyukEsnaf.Data
                 entity.HasIndex(e => e.Date);
                 entity.HasIndex(e => new { e.SourceType, e.SourceId });
                 entity.HasIndex(e => e.ContactId);
+            });
+
+            // FileAttachment
+            modelBuilder.Entity<FileAttachment>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.FileName).IsRequired().HasMaxLength(255);
+                entity.Property(e => e.OriginalFileName).IsRequired().HasMaxLength(255);
+                entity.Property(e => e.ContentType).IsRequired().HasMaxLength(100);
+                entity.Property(e => e.FilePath).IsRequired().HasMaxLength(500);
+                entity.Property(e => e.Description).HasMaxLength(500);
+                
+                entity.HasOne(e => e.Invoice)
+                    .WithMany()
+                    .HasForeignKey(e => e.InvoiceId)
+                    .OnDelete(DeleteBehavior.SetNull);
+                
+                entity.HasOne(e => e.Document)
+                    .WithMany()
+                    .HasForeignKey(e => e.DocumentId)
+                    .OnDelete(DeleteBehavior.SetNull);
+                
+                entity.HasIndex(e => e.DeletedAt);
             });
         }
 

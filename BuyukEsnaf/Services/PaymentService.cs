@@ -25,7 +25,7 @@ namespace BuyukEsnaf.Services
             await CreateLedgerEntryAsync(payment);
 
             await _context.SaveChangesAsync();
-            _logger.Information("Payment created: {PaymentId}", payment.Id);
+            _logger.LogInformation("Payment created: {PaymentId}", payment.Id);
             return payment;
         }
 
@@ -64,7 +64,7 @@ namespace BuyukEsnaf.Services
             }
 
             await _context.SaveChangesAsync();
-            _logger.Information("Payment allocation added: {PaymentId} -> {TargetType} {TargetId}", 
+            _logger.LogInformation("Payment allocation added: {PaymentId} -> {TargetType} {TargetId}", 
                 paymentId, allocation.TargetType, allocation.TargetId);
             return payment;
         }
@@ -113,7 +113,7 @@ namespace BuyukEsnaf.Services
             await _context.SaveChangesAsync();
         }
 
-        private async Task CreateLedgerEntryAsync(Payment payment)
+        private Task CreateLedgerEntryAsync(Payment payment)
         {
             // In payment: Debit Account, Credit Contact (if exists)
             // Out payment: Debit Contact (if exists), Credit Account
@@ -178,6 +178,7 @@ namespace BuyukEsnaf.Services
                     CreatedAt = DateTime.UtcNow
                 });
             }
+            return Task.CompletedTask;
         }
     }
 }

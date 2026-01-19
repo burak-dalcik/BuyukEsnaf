@@ -22,7 +22,7 @@ namespace BuyukEsnaf.Services
             document.CreatedAt = DateTime.UtcNow;
             _context.Documents.Add(document);
             await _context.SaveChangesAsync();
-            _logger.Information("Document draft created: {DocumentId}", document.Id);
+            _logger.LogInformation("Document draft created: {DocumentId}", document.Id);
             return document;
         }
 
@@ -58,7 +58,7 @@ namespace BuyukEsnaf.Services
             await CreateLedgerEntriesAsync(document);
 
             await _context.SaveChangesAsync();
-            _logger.Information("Document issued: {DocumentId}", documentId);
+            _logger.LogInformation("Document issued: {DocumentId}", documentId);
             return document;
         }
 
@@ -80,7 +80,7 @@ namespace BuyukEsnaf.Services
             await CreateReverseLedgerEntriesAsync(document);
 
             await _context.SaveChangesAsync();
-            _logger.Information("Document cancelled: {DocumentId}", documentId);
+            _logger.LogInformation("Document cancelled: {DocumentId}", documentId);
             return document;
         }
 
@@ -94,7 +94,7 @@ namespace BuyukEsnaf.Services
                 .FirstOrDefaultAsync(d => d.Id == id && d.DeletedAt == null);
         }
 
-        private async Task CreateLedgerEntriesAsync(Document document)
+        private Task CreateLedgerEntriesAsync(Document document)
         {
             // Expense: Debit Expense, Credit Contact (if exists) or Account
             // Income: Debit Contact (if exists) or Account, Credit Income
@@ -163,9 +163,10 @@ namespace BuyukEsnaf.Services
                     CreatedAt = DateTime.UtcNow
                 });
             }
+            return Task.CompletedTask;
         }
 
-        private async Task CreateReverseLedgerEntriesAsync(Document document)
+        private Task CreateReverseLedgerEntriesAsync(Document document)
         {
             // Reverse all entries
             var isExpense = document.DocumentType == DocumentType.Expense || 
@@ -226,6 +227,7 @@ namespace BuyukEsnaf.Services
                     CreatedAt = DateTime.UtcNow
                 });
             }
+            return Task.CompletedTask;
         }
     }
 }
